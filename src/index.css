@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: "Rubik", sans-serif;
   --color-white: #fff;
   --color-black: #000;
   --color-gray-950: #2c2c2c;
@@ -10,4 +11,28 @@
   --color-gray-200: #d8d8d8;
   --color-gray-100: #ededed;
   --color-green: #3effcd;
+}
+
+@utility preset-1 {
+  @apply font-medium text-[2rem] leading-[100%] tracking-[-0.25px];
+}
+
+@utility preset-2 {
+  @apply font-medium text-[1.625rem] leading-[100%] tracking-[-0.25px];
+}
+
+@utility preset-3 {
+  @apply font-medium text-xl leading-[100%] tracking-[-0.25px];
+}
+
+@utility preset-4 {
+  @apply font-normal text-lg leading-[100%] tracking-normal;
+}
+
+@utility preset-5 {
+  @apply font-bold text-xs leading-[100%] tracking-[1.75px];
+}
+
+@utility preset-6 {
+  @apply font-bold text-[0.625rem] leading-[100%] tracking-[1.75px];
 }

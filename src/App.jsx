@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef } from "react";
+import { initialIp, getUserRequestedIpData } from "./geoFunctions";
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const locationIcon = new L.Icon({
   iconUrl: "/assets/icon-location.svg",
-  iconSize: [46, 56],
-  iconAnchor: [23, 56],
+  iconSize: [36, 46],
+  iconAnchor: [13, 46],
 });
 
 function App() {
-  const geoKey = import.meta.env.VITE_GEO_KEY;
   const [userIp, setUserIp] = useState(null);
   const [fetchedInfo, setFetchedInfo] = useState(null);
   // Refs for map
@@ -17,39 +17,11 @@ function App() {
   const mapRef = useRef(null);
   const markerRef = useRef(null);
 
-  // Map const
-  useEffect(() => {
-    const map = new L.Map(mapContainerRef.current, {
-      minZoom: 15,
-      maxZoom: 15,
-      zoomControl: false,
-    }).setView([51.505, -0.09], 15);
-
-    new L.TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
-
-    mapRef.current = map;
-
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
-
   // Initial IP address of the user
   useEffect(() => {
-    async function getUserIp() {
+    async function init() {
       try {
-        const res = await fetch("https://api.ipify.org?format=json");
-        const data = await res.json();
-
-        const resGeo = await fetch(
-          `https://geo.ipify.org/api/v2/country,city?apiKey=at_${geoKey}&ipAddress=${data.ip}`,
-        );
-        const dataGeo = await resGeo.json();
+        const dataGeo = await initialIp();
 
         setFetchedInfo({
           ipAddres: dataGeo.ip,
@@ -58,14 +30,37 @@ function App() {
           isp: dataGeo.isp,
         });
 
+        // Set the map
         if (mapRef.current) {
           mapRef.current.setView(
             [dataGeo.location.lat, dataGeo.location.lng],
-            13,
+            15,
           );
         }
 
+        if (!mapRef.current) {
+          const map = new L.Map(mapContainerRef.current, {
+            minZoom: 15,
+            maxZoom: 15,
+            zoomControl: false,
+          }).setView([dataGeo.location.lat, dataGeo.location.lng], 15);
+
+          new L.TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 15,
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          }).addTo(map);
+
+          mapRef.current = map;
+          return () => {
+            map.remove();
+            mapRef.current = null;
+          };
+        }
+
+        // Guard for marker
         if (markerRef.current) markerRef.current.remove();
+        // Set the marker
         markerRef.current = new L.Marker(
           [dataGeo.location.lat, dataGeo.location.lng],
           { icon: locationIcon },
@@ -75,18 +70,15 @@ function App() {
       }
     }
 
-    getUserIp();
+    init();
   }, []);
 
   // Fetching the ip address or domain name
   useEffect(() => {
     if (userIp === null) return;
-    async function getGeoInfo() {
+    async function getGeoInfo(userIp) {
       try {
-        const res = await fetch(
-          `https://geo.ipify.org/api/v2/country,city?apiKey=at_${geoKey}&ipAddress=${userIp}`,
-        );
-        const data = await res.json();
+        const data = await getUserRequestedIpData(userIp);
 
         setFetchedInfo({
           ipAddres: data.ip,
@@ -186,12 +178,11 @@ function App() {
               <span className="preset-6 md:preset-5 opacity-50">Timezone</span>
               UTC {fetchedInfo.timeZone}
             </p>
-            {fetchedInfo.isp && (
-              <p className="preset-3 xl:preset-2 text-gray-950 text-center md:text-left flex flex-col gap-2 md:gap-4">
-                <span className="preset-6 md:preset-5 opacity-50">ISP</span>
-                {fetchedInfo.isp}
-              </p>
-            )}
+
+            <p className="preset-3 xl:preset-2 text-gray-950 text-center md:text-left flex flex-col gap-2 md:gap-4">
+              <span className="preset-6 md:preset-5 opacity-50">ISP</span>
+              {fetchedInfo.isp ? fetchedInfo.isp : "-"}
+            </p>
           </div>
         )}
       </section>

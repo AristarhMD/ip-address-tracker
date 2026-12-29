@@ -1,3 +1,20 @@
+import { isIP } from "node:net";
+
+function defineParam(input) {
+  const raw = input.trim();
+
+  if (isIP(raw)) return { param: "ipAddress", value: raw };
+
+  try {
+    const host = new URL(raw.includes("://") ? raw : `http://${raw}`).hostname;
+    if (host.includes(".")) return { param: "domain", value: host };
+  } catch {
+    throw new Error("Invalid input. Not IP or domain.");
+  }
+
+  return null;
+}
+
 export default async (req) => {
   if (req.method !== "POST") {
     return Response.json(
@@ -10,13 +27,14 @@ export default async (req) => {
 
   try {
     const { ip } = await req.json();
+    const defParam = typeof ip === "string" ? defineParam(ip) : null;
 
-    if (typeof ip !== "string" || !ip.trim() || ip.length > 253) {
+    if (!defParam) {
       return Response.json(
         {
           error: "Invalid IP or domain",
         },
-        { error: 400 },
+        { status: 400 },
       );
     }
 
@@ -27,7 +45,7 @@ export default async (req) => {
 
     const url = new URL("https://geo.ipify.org/api/v2/country,city");
     url.searchParams.set("apiKey", `at_${geoKey}`);
-    url.searchParams.set("ipAddress", ip.trim());
+    url.searchParams.set(defParam.param, defParam.value);
 
     const response = await fetch(url);
     const data = await response.json();

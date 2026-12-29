@@ -2,7 +2,7 @@ async function getGeoData(ip) {
   const res = await fetch("/.netlify/functions/geo", {
     method: "POST",
     headers: {
-      "Content-Type": "applications/json",
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ ip }),
   });
@@ -19,11 +19,11 @@ async function getGeoData(ip) {
 export async function initialIp() {
   const res = await fetch("https://api.ipify.org?format=json");
 
+  const data = await res.json();
+
   if (!res.ok) {
     throw new Error(data.error || "Unable to get user IP");
   }
-
-  const data = await res.json();
 
   return getGeoData(data.ip);
 }

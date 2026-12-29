@@ -84,7 +84,6 @@ function App() {
     async function getGeoInfo(userIp) {
       try {
         setError(false);
-        console.log(error);
 
         const data = await getUserRequestedIpData(userIp);
 
@@ -96,7 +95,7 @@ function App() {
         });
 
         if (mapRef.current) {
-          mapRef.current.setView([data.location.lat, data.location.lng], 13);
+          mapRef.current.setView([data.location.lat, data.location.lng], 15);
         }
 
         if (markerRef.current) markerRef.current.remove();
@@ -115,6 +114,7 @@ function App() {
   const handleSubmit = (e) => {
     e.preventDefault();
     const inputVal = e.target.address.value;
+    if (inputVal.trim() === "") return;
     setUserIp(inputVal);
     e.target.address.value = "";
   };
@@ -148,31 +148,41 @@ function App() {
           </h1>
           <form
             action=""
-            className="relative w-full max-w-139"
+            className="group relative w-full max-w-139"
             onSubmit={handleSubmit}
           >
+            <label htmlFor="address" className="sr-only">
+              Search for an IP or domain
+            </label>
             <input
               type="text"
               name="address"
               id="address"
-              className="py-5 pl-4 pr-18.5 preset-7 text-gray-950 placeholder:text-gray-950/50 bg-white w-full rounded-[15px] cursor-pointer"
+              className="py-5 pl-4 pr-18.5 preset-4 text-gray-950 placeholder:text-gray-950/50 bg-white w-full rounded-[15px] cursor-pointer"
               placeholder="Search for any IP address or domain"
             />
-            <button className="absolute h-full right-0 top-0 w-14.5 bg-black flex items-center justify-center rounded-r-[15px] cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="14">
-                <path
-                  fill="none"
-                  stroke="#FFF"
-                  strokeWidth="3"
-                  d="M2 1l6 6-6 6"
-                />
+            <button
+              aria-label="Search"
+              className="absolute h-full right-0 top-0 w-14.5 bg-black group-hover:bg-gray-950 flex items-center justify-center rounded-r-[15px] cursor-pointer"
+              type="submit"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="11"
+                height="14"
+                className="stroke-white"
+              >
+                <path fill="none" strokeWidth="3" d="M2 1l6 6-6 6" />
               </svg>
             </button>
           </form>
         </div>
 
         {error && (
-          <div className="w-full py-8 px-6 md:px-8  bg-white rounded-[15px] shadow-info">
+          <div
+            className="w-full py-8 px-6 md:px-8  bg-white rounded-[15px] shadow-info"
+            role="alert"
+          >
             <h2 className="preset-2 md:preset-1 text-gray-950 text-center">
               Something went wrong....Please try again.
             </h2>

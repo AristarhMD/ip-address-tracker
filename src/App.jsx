@@ -12,6 +12,8 @@ const locationIcon = new L.Icon({
 function App() {
   const [userIp, setUserIp] = useState(null);
   const [fetchedInfo, setFetchedInfo] = useState(null);
+  const [error, setError] = useState(null);
+
   // Refs for map
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
@@ -65,8 +67,11 @@ function App() {
           [dataGeo.location.lat, dataGeo.location.lng],
           { icon: locationIcon },
         ).addTo(mapRef.current);
+
+        setError(false);
       } catch (error) {
         console.error(error);
+        setError(true);
       }
     }
 
@@ -78,6 +83,9 @@ function App() {
     if (userIp === null) return;
     async function getGeoInfo(userIp) {
       try {
+        setError(false);
+        console.log(error);
+
         const data = await getUserRequestedIpData(userIp);
 
         setFetchedInfo({
@@ -98,6 +106,7 @@ function App() {
         ).addTo(mapRef.current);
       } catch (error) {
         console.error(error);
+        setError(true);
       }
     }
     getGeoInfo(userIp);
@@ -126,6 +135,7 @@ function App() {
           />
         </picture>
       </div>
+
       <div ref={mapContainerRef} className="flex-1 min-h-125 md:min-h-130">
         {/* Map goes here */}
       </div>
@@ -161,8 +171,16 @@ function App() {
           </form>
         </div>
 
+        {error && (
+          <div className="w-full py-8 px-6 md:px-8  bg-white rounded-[15px] shadow-info">
+            <h2 className="preset-2 md:preset-1 text-gray-950 text-center">
+              Something went wrong....Please try again.
+            </h2>
+          </div>
+        )}
+
         {/* Info from API */}
-        {fetchedInfo && (
+        {fetchedInfo && !error && (
           <div className="w-full py-8 px-6 md:px-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 md:gap-8 bg-white rounded-[15px] shadow-info">
             <p className="preset-3 xl:preset-2 text-gray-950 text-center md:text-left flex flex-col gap-2 md:gap-4 md:border-r md:border-black/15">
               <span className="preset-6 md:preset-5 opacity-50">
